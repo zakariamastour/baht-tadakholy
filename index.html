@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>البحث التدخلي - لوحة معرفية تفاعلية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tajawal', system-ui, -apple-system, 'Poppins', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #0f2027, #203a43, #2c5364);
+            background-attachment: fixed;
+            padding: 35px 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* تأثير خلفية متحركة خفيف */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" opacity="0.08"><path fill="none" stroke="white" stroke-width="1.5" d="M100 100 L700 100 M100 200 L700 200 M100 300 L700 300 M100 400 L700 400 M100 500 L700 500 M100 600 L700 600 M100 700 L700 700 M200 100 L200 700 M300 100 L300 700 M400 100 L400 700 M500 100 L500 700 M600 100 L600 700"/><circle cx="400" cy="400" r="150" stroke="white" fill="none" stroke-width="1"/><circle cx="400" cy="400" r="80" stroke="white" fill="none" stroke-dasharray="5 5"/></svg>');
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* رأس الصفحة بتأثير زجاجي ولامع */
+        .main-header {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 50px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,240,0.3);
+        }
+
+        h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #FFF9C4, #FFE0B5, #FFCC80);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            font-weight: 800;
+        }
+
+        .sub-header {
+            color: rgba(255,245,220,0.95);
+            font-size: 16px;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* قسم الأسماء - كرت زجاجي مميز */
+        .students-box {
+            background: rgba(255, 248, 235, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 18px 25px;
+            margin-bottom: 35px;
+            border: 1px solid rgba(255,255,200,0.4);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .students-box h3 {
+            color: #FFE5B4;
+            font-size: 20px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            text-shadow: 0 1px 1px black;
+        }
+
+        .students-names {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .students-names span {
+            background: linear-gradient(145deg, #ffecb3, #ffe0a3);
+            backdrop-filter: blur(4px);
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-size: 16px;
+            color: #1f3a3f;
+            font-weight: 700;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            transition: 0.2s;
+            border: 1px solid rgba(255,215,130,0.9);
+        }
+
+        .students-names span:hover {
+            transform: translateY(-3px) scale(1.02);
+            background: #ffefb9;
+            box-shadow: 0 10px 18px rgba(0,0,0,0.25);
+        }
+
+        /* زر إضافة خانة جديد - أنيميشن رائع */
+        .add-card-btn-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .add-new-card-btn {
+            background: linear-gradient(95deg, #f9b43a, #fb8c00, #ff6d00);
+            color: white;
+            border: none;
+            padding: 16px 38px;
+            border-radius: 80px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            font-family: inherit;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,215,0,0.5);
+            letter-spacing: 0.5px;
+        }
+
+        .add-new-card-btn:hover {
+            transform: scale(1.05) translateY(-4px);
+            background: linear-gradient(95deg, #ffa726, #ff9100, #ff6d00);
+            box-shadow: 0 22px 30px rgba(0,0,0,0.4);
+        }
+
+        /* شبكة الخانات بتأثير متطور */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* كل خانة - تصميم زجاجي ثلاثي الأبعاد */
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(4px);
+            border-radius: 36px;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 245, 200, 0.6);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.4s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transform-origin: center;
+        }
+
+        .card:hover {
+            transform: translateY(-12px) scale(1.01);
+            box-shadow: 0 35px 55px rgba(0, 0, 0, 0.35);
+            background: rgba(255, 255, 255, 0.97);
+        }
+
+        /* رأس الخانة بتدرج جذاب */
+        .card-header {
+            background: linear-gradient(115deg, #1e4b6e, #1f6392, #2878ac);
+            color: white;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid rgba(255,215,130,0.5);
+        }
+
+        .card-title-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 800;
+            word-break: break-word;
+            text-shadow: 0 1px 1px black;
+            letter-spacing: 0.3px;
+        }
+
+        .edit-title-btn, .delete-card-btn {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .edit-title-btn:hover {
+            background: #ffb347;
+            transform: rotate(8deg) scale(1.1);
+            color: #2c2c2c;
+        }
+
+        .delete-card-btn {
+            background: rgba(210, 70, 55, 0.85);
+        }
+
+        .delete-card-btn:hover {
+            background: #e63929;
+            transform: scale(1.1);
+            box-shadow: 0 0 8px rgba(220,60,40,0.6);
+        }
+
+        /* محتوى الخانة */
+        .card-body {
+            padding: 24px 22px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(250, 250, 252, 0.9);
+        }
+
+        /* حقل الإضافة بتصميم مميز */
+        .add-area {
+            display: flex;
+            gap: 12px;
+        }
+
+        .add-area input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #cfdfed;
+            border-radius: 60px;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+            background: white;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .add-area input:focus {
+            border-color: #ff9800;
+            box-shadow: 0 0 0 4px rgba(255,152,0,0.2);
+            transform: scale(1.01);
+        }
+
+        .add-area button {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            border: none;
+            color: white;
+            padding: 0 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+            box-shadow: 0 5px 8px rgba(0,0,0,0.1);
+        }
+
+        .add-area button:hover {
+            background: linear-gradient(135deg, #fb8c00, #ef6c00);
+            transform: scale(0.96);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        /* قائمة النصوص بأنيميشن ناعم */
+        .items-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #ffffffdb;
+            border-radius: 28px;
+            padding: 8px 6px;
+            box-shadow: inset 0 1px 3px #0001, 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .list-item {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ffe1b3;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+
+        .list-item:hover {
+            background: #fff6ea;
+            border-color: #ffc285;
+            transform: translateX(6px);
+        }
+
+        .item-text {
+            font-size: 15px;
+            color: #1f3e48;
+            word-break: break-word;
+            flex: 1;
+            padding-left: 12px;
+            line-height: 1.45;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .delete-item {
+            background: #ff8a6f;
+            border: none;
+            color: white;
+            padding: 7px 18px;
+            border-radius: 50px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .delete-item:hover {
+            background: #e34d2e;
+            transform: scale(0.94);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #b98f64;
+            padding: 30px 12px;
+            font-size: 14px;
+            background: #fef4e8;
+            border-radius: 32px;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #ffefcf;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(6px);
+            padding: 18px;
+            border-radius: 80px;
+            font-weight: 500;
+            border: 1px solid rgba(255,215,150,0.4);
+        }
+
+        /* شريط تمرير مخصص */
+        .items-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .items-list::-webkit-scrollbar-track {
+            background: #ecd9bf;
+            border-radius: 10px;
+        }
+        .items-list::-webkit-scrollbar-thumb {
+            background: #ff9f4a;
+            border-radius: 10px;
+        }
+
+        /* ---- نافذة عرض النص المكبر (مودال) ---- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #ffffff, #fff9ef);
+            max-width: 85%;
+            width: 550px;
+            padding: 35px 40px;
+            border-radius: 65px;
+            text-align: center;
+            box-shadow: 0 35px 70px rgba(0,0,0,0.5), 0 0 0 3px rgba(255,215,130,0.8);
+            transform: scale(0.7);
+            transition: transform 0.3s ease-out;
+            position: relative;
+            direction: rtl;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-text {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1e3e53;
+            line-height: 1.5;
+            word-break: break-word;
+            margin: 20px 0 25px;
+            background: linear-gradient(135deg, #2c5364, #1f4e6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .close-modal-btn {
+            background: #ff9800;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+            font-family: inherit;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        .close-modal-btn:hover {
+            background: #e68a00;
+            transform: scale(0.96);
+        }
+
+        @media (max-width: 600px) {
+            .modal-text {
+                font-size: 22px;
+            }
+            .modal-content {
+                padding: 25px 20px;
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="main-header">
+        <h1>🔍 البحث التدخلي | منصة معرفية تفاعلية</h1>
+        <div class="sub-header">✨ خانات ديناميكية متخصصة: مفاهيم، أهداف، فروقات، مع إمكانية الإضافة والتعديل والحفظ التلقائي ✨</div>
+    </div>
+
+    <div class="students-box">
+        <h3>👥 من إنجاز الطلبة المتميزين:</h3>
+        <div class="students-names">
+            <span>زكرياء مستور</span>
+            <span>ايوب ريفي مفيد</span>
+            <span>حميد زاينانة</span>
+            <span>ايوب العلمي</span>
+            <span>ياسين لكسير</span>
+        </div>
+    </div>
+
+    <div class="add-card-btn-container">
+        <button id="addNewCardBtn" class="add-new-card-btn">✨ ➕ إضافة خانة جديدة مذهلة ✨</button>
+    </div>
+
+    <div id="cardsGrid" class="cards-grid"></div>
+
+    <footer>
+        🌟 نظام متطور بالكامل — خانات متخصصة في البحث التدخلي، إضافة، حذف، تعديل الاسم، إدارة المحتوى | حفظ تلقائي 💾 | اضغط على أي نص لتكبيره
+    </footer>
+</div>
+
+<!-- مودال عرض النص المكبر -->
+<div id="textModal" class="modal-overlay">
+    <div class="modal-content">
+        <div style="font-size: 42px;">📄</div>
+        <div id="modalTextContent" class="modal-text">نص تجريبي</div>
+        <button class="close-modal-btn" id="closeModalBtn">✖️ إغلاق</button>
+    </div>
+</div>
+
+<script>
+    // مصفوفة الخانات الرئيسية (كل خانة فيها id فريد، title، items)
+    let cardsArray = [];
+
+    // ID عداد لإنشاء معرفات فريدة
+    let nextCardId = 100;
+
+    // تحميل البيانات من localStorage
+    function loadFromStorage() {
+        const stored = localStorage.getItem("dynamic_cards_full_v2");
+        if(stored) {
+            const parsed = JSON.parse(stored);
+            if(parsed.cardsArray && Array.isArray(parsed.cardsArray)) {
+                cardsArray = parsed.cardsArray;
+                nextCardId = parsed.nextCardId || 100;
+                return;
+            }
+        }
+        // البيانات الافتراضية: خانات متخصصة في البحث التدخلي (منظمة وتفاعلية)
+        cardsArray = [
+            { 
+                id: "card_1", 
+                title: "📖 تعريف البحث التدخلي (الإجرائي)", 
+                items: [
+                    "تعريف عام: هو بحث يقوم به شخص يواجه مشكلات في مجال عمله، ويضع خطة لحلها.",
+                    "دراسة عملية للعمليات والأساليب العملية لزيادة فاعليتها واكتشاف طرق جديدة.",
+                    "اصطلاحاً: يركز على التدخل الفعلي وربطه بالممارسة لتحقيق غاية تطويرية.",
+                    "تعريف وظيفي (من حيث الهدف): يهدف لإحداث تغيير إيجابي في الممارسة التعليمية عبر تدخل مباشر.",
+                    "تعريف إجرائي: مسار منهجي يتضمن تشخيص وضعية مشكلة داخل بيئة العمل.",
+                    "الجانب التربوي: نشاط بحثي عملي يمارسه الفاعل التربوي داخل القسم لجمع البيانات وتحسين التعلمات."
+                ] 
+            },
+            { 
+                id: "card_2", 
+                title: "🎯 أهداف ووظائف البحث التدخلي", 
+                items: [
+                    "الهدف الأول: تقديم طريقة للمدرسين لحل مشكلة يومية في المدارس.",
+                    "الهدف الثاني: دمج وقفات تأملية ناقدة في العمل الروتيني اليومي.",
+                    "الهدف الثالث: تطوير الاتجاهات المهنية للمدرسين.",
+                    "الهدف الرابع: إحداث تغيير إيجابي داخل القسم والمؤسسة.",
+                    "الهدف الخامس: ربط النظري بالتطبيقي عبر توظيف المعارف في الواقع.",
+                    "الوظيفة الأساسية (التدخل الإجرائي): اقتراح وتنفيذ تدخلات عملية لتحسين الوضعية التعليمية.",
+                    "الوظيفة النقدية التأملية: دفع المدرس لتحليل ممارسته بنقد مهني.",
+                    "الوظيفة التربوية: تشخيص الوضعيات داخل القسم وتحديد الصعوبات وتحليل أسبابها."
+                ] 
+            },
+            { 
+                id: "card_3", 
+                title: "⚖️ الفروق الجوهرية: البحث الأكاديمي vs البحث الإجرائي", 
+                items: [
+                    "البحث الأكاديمي: يركز على بناء نظريات عامة قابلة للتعميم، يقوم به باحثون متخصصون في الجامعات.",
+                    "البحث الأكاديمي: يلتزم بمنهجية صارمة وأدوات إحصائية معقدة، هدفه حقائق علمية مطلقة.",
+                    "البحث الأكاديمي: غالباً ما يكون بعيداً عن التطبيق المباشر داخل الفصول الدراسية.",
+                    "البحث الإجرائي (التدخلي): ينبع من الميدان التربوي، يقوم به الأستاذ بنفسه لحل مشكلات آنية.",
+                    "البحث الإجرائي: لا يسعى لتعميم النتائج، بل يركز على حلول عملية تحسن الأداء المهني.",
+                    "البحث الإجرائي: يتميز بالمرونة والاحتكاك المباشر مع المعطيات، ونتائجه ذات قيمة تطبيقية فورية."
+                ] 
+            }
+        ];
+        nextCardId = 200;
+    }
+
+    // حفظ البيانات في localStorage
+    function saveToStorage() {
+        const toStore = {
+            cardsArray: cardsArray,
+            nextCardId: nextCardId
+        };
+        localStorage.setItem("dynamic_cards_full_v2", JSON.stringify(toStore));
+    }
+
+    // إضافة خانة جديدة
+    function addNewCard() {
+        const newId = `card_${nextCardId++}`;
+        const newTitle = `🔥 خانة جديدة ${cardsArray.length + 1}`;
+        cardsArray.push({
+            id: newId,
+            title: newTitle,
+            items: ["🎉 مرحباً! أضف نصوصك الإبداعية هنا", "⚡ احذف أو أضف أي نص بكل سهولة"]
+        });
+        saveToStorage();
+        renderAllCards();
+    }
+
+    // حذف خانة
+    function deleteCard(cardId) {
+        const index = cardsArray.findIndex(c => c.id === cardId);
+        if(index !== -1) {
+            cardsArray.splice(index, 1);
+            saveToStorage();
+            renderAllCards();
+        }
+    }
+
+    // تغيير اسم الخانة
+    function editCardTitle(cardId, newTitle) {
+        const card = cardsArray.find(c => c.id === cardId);
+        if(card && newTitle && newTitle.trim() !== "") {
+            card.title = newTitle.trim();
+            saveToStorage();
+            renderAllCards();
+        } else if(card && (!newTitle || newTitle.trim() === "")) {
+            alert("الرجاء إدخال اسم صحيح للخانة.");
+        }
+    }
+
+    // إضافة نص داخل خانة
+    function addItemToCard(cardId, text) {
+        const card = cardsArray.find(c => c.id === cardId);
+        if(card && text.trim() !== "") {
+            card.items.push(text.trim());
+            saveToStorage();
+            renderAllCards();
+            return true;
+        }
+        return false;
+    }
+
+    // حذف نص من خانة
+    function deleteItemFromCard(cardId, itemIndex) {
+        const card = cardsArray.find(c => c.id === cardId);
+        if(card && itemIndex >= 0 && itemIndex < card.items.length) {
+            card.items.splice(itemIndex, 1);
+            saveToStorage();
+            renderAllCards();
+        }
+    }
+
+    // عرض النص في مودال التكبير
+    function showTextInModal(text) {
+        const modal = document.getElementById('textModal');
+        const modalTextDiv = document.getElementById('modalTextContent');
+        if(modal && modalTextDiv) {
+            modalTextDiv.innerText = text;
+            modal.classList.add('active');
+        }
+    }
+
+    // إغلاق المودال
+    function closeModal() {
+        const modal = document.getElementById('textModal');
+        if(modal) {
+            modal.classList.remove('active');
+        }
+    }
+
+    // عرض جميع الخانات في الصفحة
+    function renderAllCards() {
+        const grid = document.getElementById("cardsGrid");
+        if(!grid) return;
+
+        if(cardsArray.length === 0) {
+            grid.innerHTML = `<div style="text-align:center; padding:70px; background:rgba(255,255,245,0.2); backdrop-filter:blur(12px); border-radius:60px; color:#ffefcf; font-size:20px; font-weight:bold;">📭 لا توجد خانات بعد. استخدم زر "إضافة خانة جديدة" للبدء.</div>`;
+            return;
+        }
+
+        let html = "";
+        for(let i = 0; i < cardsArray.length; i++) {
+            const card = cardsArray[i];
+            const cardId = card.id;
+            const titleSafe = escapeHtml(card.title);
+            
+            html += `
+                <div class="card" data-card-id="${cardId}">
+                    <div class="card-header">
+                        <div class="card-title-area">
+                            <span class="card-title" id="title-text-${cardId}">${titleSafe}</span>
+                            <button class="edit-title-btn" data-card-id="${cardId}" title="تغيير الاسم">✏️</button>
+                        </div>
+                        <button class="delete-card-btn" data-card-id="${cardId}" title="حذف الخانة">🗑️</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="add-area">
+                            <input type="text" id="input-${cardId}" placeholder="📝 أضف نصاً جديداً (معلومة إضافية، اقتباس، تحليل...)"/>
+                            <button class="add-btn" data-id="${cardId}">➕ إضافة</button>
+                        </div>
+                        <div class="items-list" id="list-${cardId}">
+            `;
+            
+            // عرض النصوص
+            if(card.items.length === 0) {
+                html += `<div class="empty-message">✨ لا توجد نصوص. أضف نصاً باستخدام الحقل أعلاه ✨</div>`;
+            } else {
+                for(let j = 0; j < card.items.length; j++) {
+                    const safeText = escapeHtml(card.items[j]);
+                    html += `
+                        <div class="list-item" data-fulltext="${safeText.replace(/"/g, '&quot;')}">
+                            <div class="item-text">📄 ${safeText}</div>
+                            <button class="delete-item" data-card="${cardId}" data-index="${j}">🗑️ حذف</button>
+                        </div>
+                    `;
+                }
+            }
+            
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        grid.innerHTML = html;
+        
+        // ربط أحداث أزرار الإضافة (إضافة نصوص)
+        const addButtons = document.querySelectorAll('.add-btn');
+        addButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const cardId = btn.getAttribute('data-id');
+                const inputField = document.getElementById(`input-${cardId}`);
+                if(inputField) {
+                    const newText = inputField.value;
+                    if(newText.trim() === "") {
+                        alert("الرجاء كتابة نص قبل الإضافة.");
+                        return;
+                    }
+                    addItemToCard(cardId, newText);
+                    inputField.value = "";
+                }
+            });
+        });
+        
+        // ربط أزرار حذف النصوص
+        const deleteItemBtns = document.querySelectorAll('.delete-item');
+        deleteItemBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const cardId = btn.getAttribute('data-card');
+                const indexStr = btn.getAttribute('data-index');
+                if(cardId && indexStr !== null) {
+                    const idx = parseInt(indexStr);
+                    deleteItemFromCard(cardId, idx);
+                }
+            });
+        });
+        
+        // ربط حدث الضغط على النص (منطقة النص) لتكبيره في مودال
+        const allListItems = document.querySelectorAll('.list-item');
+        allListItems.forEach(item => {
+            const textDiv = item.querySelector('.item-text');
+            if(textDiv) {
+                textDiv.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    let fullRawText = textDiv.innerText;
+                    if(fullRawText.startsWith('📄')) {
+                        fullRawText = fullRawText.substring(1).trim();
+                    }
+                    showTextInModal(fullRawText);
+                });
+            }
+            item.addEventListener('click', (e) => {
+                if(e.target.classList && e.target.classList.contains('delete-item')) return;
+                let textToShow = "";
+                const txtElem = item.querySelector('.item-text');
+                if(txtElem) {
+                    let raw = txtElem.innerText;
+                    if(raw.startsWith('📄')) raw = raw.substring(1).trim();
+                    textToShow = raw;
+                } else {
+                    textToShow = item.getAttribute('data-fulltext') || "نص";
+                }
+                if(textToShow) showTextInModal(textToShow);
+            });
+        });
+        
+        // ربط أزرار تغيير اسم الخانة
+        const editTitleBtns = document.querySelectorAll('.edit-title-btn');
+        editTitleBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const cardId = btn.getAttribute('data-card-id');
+                const currentTitleSpan = document.getElementById(`title-text-${cardId}`);
+                if(currentTitleSpan) {
+                    const oldTitle = currentTitleSpan.innerText;
+                    const newTitle = prompt("✏️ أدخل الاسم الجديد للخانة:", oldTitle);
+                    if(newTitle && newTitle.trim() !== "") {
+                        editCardTitle(cardId, newTitle);
+                    } else if(newTitle !== null && newTitle.trim() === "") {
+                        alert("الاسم لا يمكن أن يكون فارغاً.");
+                    }
+                }
+            });
+        });
+        
+        // ربط أزرار حذف الخانة
+        const deleteCardBtns = document.querySelectorAll('.delete-card-btn');
+        deleteCardBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const cardId = btn.getAttribute('data-card-id');
+                if(confirm("⚠️ هل أنت متأكد من حذف هذه الخانة وجميع النصوص التي فيها؟")) {
+                    deleteCard(cardId);
+                }
+            });
+        });
+        
+        // إضافة خاصية Enter في حقول الإدخال لكل خانة
+        for(let i = 0; i < cardsArray.length; i++) {
+            const card = cardsArray[i];
+            const inputElem = document.getElementById(`input-${card.id}`);
+            if(inputElem) {
+                inputElem.addEventListener('keypress', (e) => {
+                    if(e.key === 'Enter') {
+                        e.preventDefault();
+                        const addButton = document.querySelector(`.add-btn[data-id="${card.id}"]`);
+                        if(addButton) addButton.click();
+                    }
+                });
+            }
+        }
+    }
+
+    // دالة بسيطة لتفادي أكواد HTML
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // إضافة خانة جديدة عن طريق الزر
+    document.addEventListener("DOMContentLoaded", () => {
+        loadFromStorage();
+        renderAllCards();
+        
+        const addCardBtn = document.getElementById("addNewCardBtn");
+        if(addCardBtn) {
+            addCardBtn.addEventListener("click", () => {
+                addNewCard();
+            });
+        }
+        
+        // إعداد المودال للإغلاق
+        const modal = document.getElementById('textModal');
+        const closeBtn = document.getElementById('closeModalBtn');
+        if(closeBtn) {
+            closeBtn.addEventListener('click', closeModal);
+        }
+        if(modal) {
+            modal.addEventListener('click', (e) => {
+                if(e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'Escape' && modal.classList.contains('active')) {
+                    closeModal();
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>
